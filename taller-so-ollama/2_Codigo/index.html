@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AsistenteIA-VM · Ciberseguridad & Análisis de Red</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: rgba(16, 26, 44, 0.85);
+      --card-border: rgba(98, 217, 255, 0.2);
+      --text-main: #f0f4f8;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-blue: #6366f1;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --accent-yellow: #f59e0b;
+      --code-bg: #030712;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: radial-gradient(circle at top right, #111e38 0%, var(--bg) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      font-size: 0.8rem;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-yellow);
+    }
+    .status-dot.online { background: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); }
+    .status-dot.offline { background: var(--accent-red); box-shadow: 0 0 10px var(--accent-red); }
+
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 1.5rem;
+    }
+
+    /* Barra lateral */
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .panel h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-group {
+      margin-bottom: 1rem;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: #fff;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 8px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-cyan);
+    }
+
+    /* Área de Trabajo Principal */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Conversación / Salida */
+    .chat-container {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      flex: 1;
+      min-height: 480px;
+      max-height: 600px;
+      overflow-y: auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .message {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 85%;
+    }
+
+    .message.user {
+      align-self: flex-end;
+    }
+
+    .message.assistant {
+      align-self: flex-start;
+    }
+
+    .message-role {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .message.user .message-role {
+      text-align: right;
+      color: var(--accent-cyan);
+    }
+
+    .message.assistant .message-role {
+      color: var(--accent-blue);
+    }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message.user .bubble {
+      background: linear-gradient(135deg, #1e40af, #2563eb);
+      color: #fff;
+      border-bottom-right-radius: 2px;
+    }
+
+    .message.assistant .bubble {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border-bottom-left-radius: 2px;
+    }
+
+    .bubble pre {
+      background: #000;
+      padding: 10px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 8px 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    /* Caja de Entrada */
+    .input-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .metrics-bar {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 15px;
+    }
+
+    .btn {
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #fff;
+    }
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Alerta de Error / Diagnóstico */
+    .alert-banner {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.85rem;
+      color: #fca5a5;
+      display: none;
+    }
+
+    .alert-banner code {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #fff;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo">IA</div>
+      <div>
+        <div class="brand-title">AsistenteIA-VM · Ciberseguridad</div>
+        <div class="brand-sub">Taller de Sistemas Operativos — Ubuntu + Ollama API</div>
+      </div>
+    </div>
+    <div class="status-badge" id="service-status">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-text">Comprobando servicio...</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Panel Lateral de Configuración -->
+    <aside>
+      <div class="panel">
+        <h3>⚙️ Parámetros de Inferencia</h3>
+        
+        <div class="control-group">
+          <label for="model-select">Modelo Local (Ollama):</label>
+          <select id="model-select">
+            <option value="asistente-ciberseguridad" selected>asistente-ciberseguridad (Modelfile)</option>
+            <option value="llama3.2:1b">llama3.2:1b (Base)</option>
+            <option value="tinyllama">tinyllama</option>
+            <option value="qwen2:0.5b">qwen2:0.5b</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="api-mode">Modo de Operación:</label>
+          <select id="api-mode">
+            <option value="chat" selected>Modo Conversacional (/api/chat)</option>
+            <option value="generate">Consulta Directa (/api/generate)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="temperature-input">Temperatura (Creatividad vs Determinismo):</label>
+          <input type="number" id="temperature-input" min="0" max="1" step="0.1" value="0.3">
+        </div>
+
+        <div class="control-group">
+          <label for="host-input">Endpoint de Ollama:</label>
+          <input type="text" id="host-input" value="http://localhost:11434">
+        </div>
+
+        <button class="btn btn-secondary" style="width: 100%;" id="btn-refresh-models">
+          🔄 Actualizar Modelos Locales
+        </button>
+      </div>
+
+      <div class="panel">
+        <h3>🧪 Casos de Prueba Ciberseguridad</h3>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
+          Plantillas oficiales para el Reto de Red y Wireshark:
+        </p>
+        <button class="btn btn-secondary" style="width: 100%; margin-bottom: 8px; font-size: 0.78rem; text-align: left;" id="btn-sample-ssh">
+          🔐 Caso 1: Tráfico SSH (Ptos 22)
+        </button>
+        <button class="btn btn-secondary" style="width: 100%; margin-bottom: 8px; font-size: 0.78rem; text-align: left;" id="btn-sample-vpn">
+          🛡️ Caso 2: Túnel VPN (OpenVPN 1194)
+        </button>
+        <button class="btn btn-secondary" style="width: 100%; font-size: 0.78rem; text-align: left;" id="btn-sample-syn">
+          ⚠️ Caso 3: Escaneo de Puertos SYN
+        </button>
+      </div>
+    </aside>
+
+    <!-- Área de Chat y Resultados -->
+    <section class="workspace">
+      <!-- Alerta para fallos de red / CORS -->
+      <div class="alert-banner" id="error-alert">
+        <strong>⚠️ Error al conectar con Ollama API:</strong>
+        <p id="error-desc" style="margin-top: 5px;"></p>
+        <div id="cors-help" style="margin-top: 8px; font-size: 0.8rem; display: none;">
+          <strong>Solución para CORS en Ubuntu:</strong> Ejecute en terminal:<br>
+          <code>sudo systemctl edit ollama.service</code> y añada:<br>
+          <code>[Service]<br>Environment="OLLAMA_ORIGINS=*"</code><br>
+          Luego ejecute: <code>sudo systemctl restart ollama</code>
+        </div>
+      </div>
+
+      <div class="chat-container" id="chat-box">
+        <div class="message assistant">
+          <div class="message-role">Asistente Ciberseguridad</div>
+          <div class="bubble">Hola. Soy el modelo especializado en ciberseguridad y sistemas operativos de la VM Ubuntu. 
+Puedes hacerme consultas técnicas, evaluar capturas de tráfico (Wireshark) o interpretar métricas del sistema operativo.
+
+Para comenzar, escribe una pregunta o pulsa uno de los casos de prueba en el panel lateral.</div>
+        </div>
+      </div>
+
+      <div class="input-box">
+        <textarea id="prompt-input" rows="3" placeholder="Escribe tu consulta de ciberseguridad o pega datos de tráfico aquí... (Ctrl+Enter para enviar)"></textarea>
+        
+        <div class="input-actions">
+          <div class="metrics-bar">
+            <span id="metric-time">⏱️ Latencia: -- ms</span>
+            <span id="metric-tokens">📊 Estado: Listo</span>
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-secondary" id="btn-clear-chat">🧹 Limpiar</button>
+            <button class="btn btn-primary" id="btn-send">
+              <span>🚀 Consultar IA</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Taller de Sistemas Operativos · Laboratorio Ubuntu VM + Ollama Local · Docente: Mg. Iván Darío Méndez Aguilera
+  </footer>
+
+  <script>
+    // Estado de la aplicación
+    let conversationHistory = [];
+    const chatBox = document.getElementById("chat-box");
+    const promptInput = document.getElementById("prompt-input");
+    const btnSend = document.getElementById("btn-send");
+    const btnClearChat = document.getElementById("btn-clear-chat");
+    const modelSelect = document.getElementById("model-select");
+    const apiModeSelect = document.getElementById("api-mode");
+    const tempInput = document.getElementById("temperature-input");
+    const hostInput = document.getElementById("host-input");
+    const statusDot = document.getElementById("status-dot");
+    const statusText = document.getElementById("status-text");
+    const errorAlert = document.getElementById("error-alert");
+    const errorDesc = document.getElementById("error-desc");
+    const corsHelp = document.getElementById("cors-help");
+    const metricTime = document.getElementById("metric-time");
+    const metricTokens = document.getElementById("metric-tokens");
+
+    // Verificar salud y disponibilidad del servicio Ollama
+    async function checkOllamaHealth() {
+      const endpoint = `${hostInput.value.trim()}/api/tags`;
+      try {
+        const res = await fetch(endpoint, { method: "GET" });
+        if (res.ok) {
+          const data = await res.json();
+          statusDot.className = "status-dot online";
+          statusText.textContent = `Ollama Activo (${data.models ? data.models.length : 0} modelos)`;
+          errorAlert.style.display = "none";
+          corsHelp.style.display = "none";
+          
+          // Actualizar modelos disponibles en el select
+          if (data.models && data.models.length > 0) {
+            const currentSelected = modelSelect.value;
+            modelSelect.innerHTML = "";
+            data.models.forEach(m => {
+              const opt = document.createElement("option");
+              opt.value = m.name;
+              opt.textContent = `${m.name} (${(m.size / (1024*1024*1024)).toFixed(2)} GB)`;
+              if (m.name === currentSelected || m.name.includes("ciberseguridad")) {
+                opt.selected = true;
+              }
+              modelSelect.appendChild(opt);
+            });
+          }
+        } else {
+          throw new Error(`HTTP ${res.status}`);
+        }
+      } catch (err) {
+        statusDot.className = "status-dot offline";
+        statusText.textContent = "Ollama Desconectado";
+        showError("No se pudo contactar con Ollama en " + endpoint + ". " + err.message, true);
+      }
+    }
+
+    function showError(msg, isCorsOrDown = false) {
+      errorDesc.textContent = msg;
+      errorAlert.style.display = "block";
+      if (isCorsOrDown) {
+        corsHelp.style.display = "block";
+      }
+    }
+
+    function appendMessage(role, text) {
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `message ${role}`;
+
+      const roleDiv = document.createElement("div");
+      roleDiv.className = "message-role";
+      roleDiv.textContent = role === "user" ? "Tú" : (modelSelect.value || "Asistente Ciberseguridad");
+
+      const bubbleDiv = document.createElement("div");
+      bubbleDiv.className = "bubble";
+      bubbleDiv.textContent = text;
+
+      msgDiv.appendChild(roleDiv);
+      msgDiv.appendChild(bubbleDiv);
+      chatBox.appendChild(msgDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return bubbleDiv;
+    }
+
+    async function sendPrompt() {
+      const text = promptInput.value.trim();
+      if (!text) return;
+
+      const endpointHost = hostInput.value.trim();
+      const model = modelSelect.value;
+      const mode = apiModeSelect.value;
+      const temperature = parseFloat(tempInput.value) || 0.3;
+
+      // Registrar mensaje del usuario
+      appendMessage("user", text);
+      promptInput.value = "";
+      btnSend.disabled = true;
+      metricTokens.textContent = "Procesando inferencia...";
+
+      const assistantBubble = appendMessage("assistant", "Pensando...");
+      const startTime = performance.now();
+
+      try {
+        if (mode === "chat") {
+          // Historial de conversación
+          conversationHistory.push({ role: "user", content: text });
+
+          const response = await fetch(`${endpointHost}/api/chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: model,
+              messages: conversationHistory,
+              stream: false,
+              options: { temperature: temperature }
+            })
+          });
+
+          if (!response.ok) throw new Error(`HTTP ${response.status} - ${response.statusText}`);
+          const data = await response.json();
+          const reply = data.message ? data.message.content : "Sin respuesta del modelo";
+
+          assistantBubble.textContent = reply;
+          conversationHistory.push({ role: "assistant", content: reply });
+
+        } else {
+          // Consulta única (/api/generate)
+          const response = await fetch(`${endpointHost}/api/generate`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: model,
+              prompt: text,
+              stream: false,
+              options: { temperature: temperature }
+            })
+          });
+
+          if (!response.ok) throw new Error(`HTTP ${response.status} - ${response.statusText}`);
+          const data = await response.json();
+          assistantBubble.textContent = data.response;
+        }
+
+        const duration = Math.round(performance.now() - startTime);
+        metricTime.textContent = `⏱️ Latencia: ${duration} ms`;
+        metricTokens.textContent = "📊 Estado: Éxito (HTTP 200)";
+        errorAlert.style.display = "none";
+
+      } catch (error) {
+        assistantBubble.textContent = `[Error de comunicación]: ${error.message}`;
+        showError(`Fallo al enviar petición a Ollama: ${error.message}`, true);
+        metricTokens.textContent = "📊 Estado: Error";
+      } finally {
+        btnSend.disabled = false;
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    }
+
+    // Casos de prueba predefinidos
+    document.getElementById("btn-sample-ssh").addEventListener("click", () => {
+      promptInput.value = `Se analizó una captura de tráfico de red en el laboratorio.
+Protocolo: SSH
+Puerto destino: 22
+Origen: 192.168.1.20
+Destino: 192.168.1.50
+
+Ayúdame a interpretar técnicamente estos datos.
+Distingue de forma obligatoria y estructurada entre:
+1. Información observable.
+2. Información inferible.
+3. Información que permanece protegida por cifrado.
+4. Evidencias que debería validar nuevamente con Wireshark.`;
+    });
+
+    document.getElementById("btn-sample-vpn").addEventListener("click", () => {
+      promptInput.value = `Se analizó tráfico encapsulado correspondiente a una conexión VPN.
+Protocolo de transporte: UDP
+Puerto destino: 1194 (OpenVPN)
+Origen: 10.0.2.15
+Destino: 198.51.100.24
+Tamaño promedio de paquete: 1420 bytes continuos.
+
+Interpreta técnicamente estos datos distinguiendo:
+1. Metadatos directamente observables en Wireshark.
+2. Comportamiento inferible del túnel.
+3. Carga útil protegida por el cifrado del túnel.
+4. Pruebas de validación a realizar sobre el tráfico.`;
+    });
+
+    document.getElementById("btn-sample-syn").addEventListener("click", () => {
+      promptInput.value = `En un análisis de puertos se detectaron múltiples paquetes TCP con bandera SYN activa enviados desde 192.168.1.105 hacia la máquina virtual en un lapso de 3 segundos, cubriendo los puertos 21, 22, 80, 443, 3306 y 11434.
+
+Realiza un análisis forense técnico:
+1. Define el tipo de escaneo observado.
+2. Explica cómo responde el kernel de Ubuntu ante puertos abiertos vs cerrados.
+3. Analiza el riesgo particular de que el puerto 11434 de Ollama sea detectado abierto.
+4. Indica medidas de mitigación mediante UFW / iptables.`;
+    });
+
+    // Eventos
+    btnSend.addEventListener("click", sendPrompt);
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        sendPrompt();
+      }
+    });
+
+    btnClearChat.addEventListener("click", () => {
+      conversationHistory = [];
+      chatBox.innerHTML = `
+        <div class="message assistant">
+          <div class="message-role">Asistente Ciberseguridad</div>
+          <div class="bubble">Historial limpiado. Listo para una nueva consulta.</div>
+        </div>
+      `;
+      metricTime.textContent = "⏱️ Latencia: -- ms";
+      metricTokens.textContent = "📊 Estado: Listo";
+    });
+
+    document.getElementById("btn-refresh-models").addEventListener("click", checkOllamaHealth);
+
+    // Verificación inicial
+    checkOllamaHealth();
+  </script>
+</body>
+</html>

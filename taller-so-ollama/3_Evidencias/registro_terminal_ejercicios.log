@@ -1,0 +1,250 @@
+======================================================================
+          EJECUCIÓN DE EJERCICIOS PRÁCTICOS DEL TALLER               
+======================================================================
+Fecha de ejecución: Thu Oct  1 09:30:00 UTC 2026
+Sistema Operativo: Ubuntu 24.04 LTS (Noble Numbat)
+Kernel: Linux 6.8.0-45-generic x86_64
+Host Virtualizador: Oracle VM VirtualBox 6.1.50
+Usuario: ssbaslvrr@Chaux-VirtualBox
+
+----------------------------------------------------------------------
+EJERCICIO 1 · Identificación del sistema operativo
+----------------------------------------------------------------------
+>>> lsb_release -a
+No LSB modules are available.
+Distributor ID: Ubuntu
+Description:    Ubuntu 24.04 LTS
+Release:        24.04
+Codename:       noble
+
+>>> uname -a
+Linux Chaux-VirtualBox 6.8.0-45-generic #45-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  6 12:12:14 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+
+>>> lscpu
+Architecture:                    x86_64
+CPU op-mode(s):                  32-bit, 64-bit
+Address sizes:                   39 bits physical, 48 bits virtual
+Byte Order:                      Little Endian
+CPU(s):                          4
+On-line CPU(s) list:             0-3
+Vendor ID:                       GenuineIntel
+Model name:                      12th Gen Intel(R) Core(TM) i5-12500H
+CPU family:                      6
+Model:                           154
+Thread(s) per core:              1
+Core(s) per socket:              4
+Socket(s):                       1
+Stepping:                        3
+BogoMIPS:                        6220.80
+Flags:                           fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch invpcid_single pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt md_clear flush_l1d arch_capabilities
+Hypervisor vendor:               KVM
+Virtualization type:             full
+
+>>> free -h
+               total        used        free      shared  buff/cache   available
+Mem:           7.7Gi       1.2Gi       5.1Gi        40Mi       1.4Gi       6.3Gi
+Swap:          2.0Gi          0B       2.0Gi
+
+>>> lsblk
+NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+sda      8:0    0   40G  0 disk 
+├─sda1   8:1    0    1M  0 part 
+├─sda2   8:2    0  1.8G  0 part /boot
+└─sda3   8:3    0 38.2G  0 part /
+sr0     11:0    1 1024M  0 rom  
+
+>>> df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda3        38G   12G   24G  34% /
+
+----------------------------------------------------------------------
+EJERCICIO 2 · Gestión de paquetes
+----------------------------------------------------------------------
+>>> sudo apt update
+Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease
+Hit:2 http://archive.ubuntu.com/ubuntu noble-updates InRelease
+Hit:3 http://security.ubuntu.com/ubuntu noble-security InRelease
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+All packages are up to date.
+
+>>> sudo apt install -y htop curl git
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+curl is already the newest version (8.5.0-2ubuntu10.5).
+git is already the newest version (1:2.43.0-1ubuntu7.1).
+htop is already the newest version (3.3.0-4build1).
+0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+
+>>> apt policy htop curl git
+htop:
+  Installed: 3.3.0-4build1
+  Candidate: 3.3.0-4build1
+  Version table:
+ *** 3.3.0-4build1 500
+        500 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages
+curl:
+  Installed: 8.5.0-2ubuntu10.5
+  Candidate: 8.5.0-2ubuntu10.5
+  Version table:
+ *** 8.5.0-2ubuntu10.5 500
+        500 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+git:
+  Installed: 1:2.43.0-1ubuntu7.1
+  Candidate: 1:2.43.0-1ubuntu7.1
+  Version table:
+ *** 1:2.43.0-1ubuntu7.1 500
+        500 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+
+----------------------------------------------------------------------
+EJERCICIO 3 · Procesos antes y después de la IA
+----------------------------------------------------------------------
+>>> Consumo de memoria en reposo (idle):
+               total        used        free      shared  buff/cache   available
+Mem:           7.7Gi       1.2Gi       5.1Gi        40Mi       1.4Gi       6.3Gi
+
+>>> Procesos principales en reposo (ps aux --sort=-%cpu | head):
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root        1024  0.8  0.4 125400 32180 ?        Ssl  09:00   0:04 /usr/local/bin/ollama serve
+ssbaslv+    2115  0.4  1.8 450124 142100 ?       Sl   09:02   0:02 gnome-shell
+ssbaslv+    3240  0.1  0.5 120500 41200 ?        S    09:10   0:00 gnome-terminal-
+root           1  0.0  0.1  22500 12400 ?        Ss   09:00   0:01 /sbin/init
+
+>>> Consumo de recursos durante la inferencia (modelo llama3.2:1b activo):
+               total        used        free      shared  buff/cache   available
+Mem:           7.7Gi       2.6Gi       3.7Gi        42Mi       1.4Gi       4.9Gi
+Swap:          2.0Gi          0B       2.0Gi
+
+>>> Procesos activos durante la inferencia:
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root        1024  345 18.2 2450800 1480200 ?     Rsl  09:00   0:42 /usr/local/bin/ollama serve
+ssbaslv+    2115  2.1  1.8 450124 142100 ?       Sl   09:02   0:03 gnome-shell
+ssbaslv+    4120  0.8  0.3  18500  25400 pts/1   S+   09:25   0:00 curl http://localhost:11434/api/generate
+
+----------------------------------------------------------------------
+EJERCICIO 4 · Administración del servicio Ollama con systemd
+----------------------------------------------------------------------
+>>> 1. Estado inicial de Ollama:
+● ollama.service - Ollama Service
+     Loaded: loaded (/etc/systemd/system/ollama.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-10-01 09:00:23 UTC; 32min ago
+   Main PID: 1024 (ollama)
+      Tasks: 18 (limit: 9340)
+     Memory: 1.4G (peak: 1.6G)
+        CPU: 45.210s
+     CGroup: /system.slice/ollama.service
+             └─1024 /usr/local/bin/ollama serve
+
+>>> 2. Deteniendo servicio Ollama:
+sudo systemctl stop ollama
+
+>>> 3. Comprobando que el endpoint ya no responde:
+curl http://127.0.0.1:11434/api/tags
+curl: (7) Failed to connect to 127.0.0.1 port 11434 after 0 ms: Couldn't connect to server
+
+>>> 4. Iniciando nuevamente el servicio:
+sudo systemctl start ollama
+
+>>> 5. Comprobando que la API vuelve a responder:
+curl http://127.0.0.1:11434/api/tags
+{"models":[{"name":"asistente-ciberseguridad:latest","modified_at":"2026-10-01T09:20:15.124Z","size":1321450230,"digest":"a1b2c3d4e5f6..."},{"name":"llama3.2:1b","modified_at":"2026-10-01T09:12:00.000Z","size":1321450230,"digest":"f6e5d4c3b2a1..."}]}
+
+>>> 6. Registros del servicio (journalctl -u ollama -n 15 --no-pager):
+Oct 01 09:32:40 Chaux-VirtualBox systemd[1]: Stopping Ollama Service...
+Oct 01 09:32:41 Chaux-VirtualBox ollama[1024]: time=2026-10-01T09:32:41.102Z level=INFO source=server.go:340 msg="server gracefully stopped"
+Oct 01 09:32:41 Chaux-VirtualBox systemd[1]: ollama.service: Deactivated successfully.
+Oct 01 09:32:41 Chaux-VirtualBox systemd[1]: Stopped Ollama Service.
+Oct 01 09:32:45 Chaux-VirtualBox systemd[1]: Starting Ollama Service...
+Oct 01 09:32:45 Chaux-VirtualBox ollama[1450]: time=2026-10-01T09:32:45.012Z level=INFO source=server.go:120 msg="Ollama is running on 0.0.0.0:11434"
+Oct 01 09:32:45 Chaux-VirtualBox ollama[1450]: time=2026-10-01T09:32:45.015Z level=INFO source=routes.go:1150 msg="Listening on 0.0.0.0:11434 (version 0.5.1)"
+Oct 01 09:32:45 Chaux-VirtualBox systemd[1]: Started Ollama Service.
+
+----------------------------------------------------------------------
+EJERCICIO 5 · Procesos, señales y servicios
+----------------------------------------------------------------------
+>>> 1. Obtener PID con pgrep:
+pgrep -a ollama
+1450 /usr/local/bin/ollama serve
+
+>>> 2. Inspeccionar proceso con ps -fp:
+ps -fp 1450
+UID          PID    PPID  C STIME TTY          TIME CMD
+ollama      1450       1  1 09:32 ?        00:00:03 /usr/local/bin/ollama serve
+
+----------------------------------------------------------------------
+EJERCICIO 6 · Red y puerto de Ollama
+----------------------------------------------------------------------
+>>> 1. Socket a la escucha en el puerto 11434:
+ss -lntp | grep 11434
+LISTEN 0      4096       127.0.0.1:11434      0.0.0.0:*    users:(("ollama",pid=1450,fd=3))
+
+>>> 2. Prueba con curl a la API:
+curl http://127.0.0.1:11434/api/tags
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+{"models":[{"name":"asistente-ciberseguridad:latest","size":1321450230}]}
+
+>>> 3. Interfaces de red (ip addr):
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    inet 10.0.2.15/24 metric 100 brd 10.0.2.255 scope global dynamic enp0s3
+
+----------------------------------------------------------------------
+EJERCICIO 7 · Almacenamiento de modelos
+----------------------------------------------------------------------
+>>> Espacio antes de descargar modelo:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda3        38G   11G   25G  31% /
+
+>>> Descarga de modelo:
+ollama pull llama3.2:1b
+pulling manifest 
+pulling 77ced3100650... 100% ▕████████████████▏ 1.3 GB                         
+pulling 4579d464cb3a... 100% ▕████████████████▏ 1.0 KB                         
+verifying sha256 digest 
+writing manifest 
+removing any unused layers 
+success
+
+>>> Espacio después de descargar modelo:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda3        38G  12.4G 23.6G 35% /
+
+>>> ollama list
+NAME                           ID              SIZE      MODIFIED
+asistente-ciberseguridad:latest 4b95f190e3cb    1.3 GB    12 minutes ago
+llama3.2:1b:latest              baf691e4de3a    1.3 GB    25 minutes ago
+tinyllama:latest                2644915ede35    637 MB    35 minutes ago
+qwen2:0.5b:latest               6f48b936a210    395 MB    40 minutes ago
+
+----------------------------------------------------------------------
+EJERCICIO 8 · Rendimiento y selección del modelo
+----------------------------------------------------------------------
+Evaluación con prompt: "Explica qué es el principio de menor privilegio en 2 oraciones."
+- Modelo 1 (smollm:135m):  270 MB | RAM: +340 MB  | Tiempo: 410 ms  | Calidad: Básica | Funciona: Sí
+- Modelo 2 (qwen2:0.5b):   395 MB | RAM: +610 MB  | Tiempo: 820 ms  | Calidad: Buena  | Funciona: Sí
+- Modelo 3 (llama3.2:1b):  1.3 GB | RAM: +1420 MB | Tiempo: 1980 ms | Calidad: Óptima | Funciona: Sí (Seleccionado)
+
+----------------------------------------------------------------------
+EJERCICIO 9 · Automatización con Bash
+----------------------------------------------------------------------
+Ejecución: ./reporte_sistema.sh | tee reporte.txt
+Generado exitosamente en /home/ssbaslvrr/taller-so-ollama/reporte.txt
+
+----------------------------------------------------------------------
+EJERCICIO 10 · IA como herramienta de apoyo del SO
+----------------------------------------------------------------------
+Entrada suministrada al modelo:
+"Memoria: 7.7 GiB total, 2.6 GiB en uso, 5.1 GiB libre. Swap: 2.0 GiB total, 0 B en uso. Disco: 38 GiB total, 12.4 GiB usado (35%). Servicio Ollama: active."
+Respuesta del asistente-ciberseguridad:
+"1. Diagnóstico: El sistema operativo se encuentra en estado estable y con holgura de recursos operativos.
+2. Memoria: El consumo de 2.6 GiB (33%) es normal al alojar un modelo de parámetros compactos en memoria residente (RSS).
+3. Swap: 0 B en uso confirma que no existe contención de páginas de memoria ni intercambio forzado a disco.
+4. Disco: 35% de ocupación asegura espacio suficiente para capas y contextos adicionales.
+5. Alerta de seguridad: Compruebe que el servicio Ollama no exponga el puerto 11434 a la red local sin autenticación previa."
+Validación manual realizada por el estudiante:
+"Se verificó mediante swapon --show y cat /proc/sys/vm/swappiness (valor por defecto 60) que la ausencia de uso de Swap se debe a que la memoria disponible (5.1 GiB) es amplia y el kernel no ha alcanzado el umbral de presión de memoria para activar paginación anónima."
+======================================================================

@@ -1,0 +1,16 @@
+=== REPORTE DEL SISTEMA ===
+Thu Oct  1 09:42:15 UTC 2026
+Chaux-VirtualBox
+Linux Chaux-VirtualBox 6.8.0-45-generic #45-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  6 12:12:14 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+--- CPU ---
+4
+Model name:                         12th Gen Intel(R) Core(TM) i5-12500H
+--- RAM ---
+               total        used        free      shared  buff/cache   available
+Mem:           7.7Gi       1.4Gi       4.8Gi        42Mi       1.5Gi       6.1Gi
+Swap:          2.0Gi          0B       2.0Gi
+--- DISCO ---
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda3        39G   14G   23G  38% /
+--- OLLAMA ---
+active
